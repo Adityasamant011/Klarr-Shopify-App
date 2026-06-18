@@ -13,15 +13,6 @@ const cookieParser = require("cookie-parser");
 const { shopifyApp } = require("@shopify/shopify-app-express");
 const { LATEST_API_VERSION } = require("@shopify/shopify-api");
 const { SQLiteSessionStorage } = require("@shopify/shopify-app-session-storage-sqlite");
-const { MemorySessionStorage } = require("@shopify/shopify-app-session-storage-memory");
-
-// Use SQLite locally, Memory in production (Railway ephemeral filesystem)
-const SessionStorage = process.env.NODE_ENV === "production"
-  ? MemorySessionStorage
-  : SQLiteSessionStorage;
-const sessionStoragePath = process.env.NODE_ENV === "production"
-  ? undefined
-  : path.join(__dirname, "..", "database.sqlite");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,7 +38,9 @@ const shopify = shopifyApp({
   webhooks: {
     path: "/api/webhooks",
   },
-  sessionStorage: new SessionStorage(sessionStoragePath),
+  sessionStorage: new SQLiteSessionStorage(
+    path.join(__dirname, "..", "database.sqlite")
+  ),
 });
 
 const app = express();
