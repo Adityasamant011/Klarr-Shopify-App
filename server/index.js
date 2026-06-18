@@ -10,21 +10,33 @@ import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
 const cookieParser = require("cookie-parser");
+
+// Validate env vars BEFORE initializing Shopify
+const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY;
+const SHOPIFY_API_SECRET = process.env.SHOPIFY_API_SECRET;
+const HOST = process.env.SHOPIFY_APP_URL || `http://localhost:${process.env.PORT || 3000}`;
+const SCOPES = (process.env.SCOPES || "read_orders,read_products,read_fulfillments,read_shopify_payments_payouts,read_shopify_payments_accounts").split(",");
+
+if (!SHOPIFY_API_KEY || !SHOPIFY_API_SECRET) {
+  console.error("FATAL: Missing SHOPIFY_API_KEY or SHOPIFY_API_SECRET environment variables");
+  console.error("SHOPIFY_API_KEY:", SHOPIFY_API_KEY ? "SET" : "MISSING");
+  console.error("SHOPIFY_API_SECRET:", SHOPIFY_API_SECRET ? "SET" : "MISSING");
+  console.error("All env vars:", Object.keys(process.env).filter(k => k.startsWith('SHOPIFY')).join(', '));
+  process.exit(1);
+}
+
 const { shopifyApp } = require("@shopify/shopify-app-express");
 const { LATEST_API_VERSION } = require("@shopify/shopify-api");
 const { SQLiteSessionStorage } = require("@shopify/shopify-app-session-storage-sqlite");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
 const PORT = parseInt(process.env.PORT || "3000", 10);
-const HOST = process.env.SHOPIFY_APP_URL || `http://localhost:${PORT}`;
-const SCOPES = (process.env.SCOPES || "read_orders,read_products,read_fulfillments,read_shopify_payments_payouts,read_shopify_payments_accounts").split(",");
 
 // --- Shopify App Setup ---
 const shopify = shopifyApp({
   api: {
-    apiKey: process.env.SHOPIFY_API_KEY,
-    apiSecretKey: process.env.SHOPIFY_API_SECRET,
+    apiKey: SHOPIFY_API_KEY,
+    apiSecretKey: SHOPIFY_API_SECRET,
     scopes: SCOPES,
     hostName: new URL(HOST).host,
     hostScheme: new URL(HOST).protocol.replace(":", ""),
@@ -77,7 +89,7 @@ app.get(shopify.config.auth.path, (req, res) => {
   const scopes = SCOPES.join(",");
   const state = Buffer.from(JSON.stringify({ shop, nonce: Date.now() })).toString("base64");
 
-  const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${process.env.SHOPIFY_API_KEY}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
+  const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${SHOPIFY_API_KEY}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
 
   console.log(`[auth] Redirecting to Shopify OAuth: ${shop}`);
   res.redirect(302, authUrl);
@@ -94,8 +106,8 @@ app.get(shopify.config.auth.callbackPath, async (req, res) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        client_id: process.env.SHOPIFY_API_KEY,
-        client_secret: process.env.SHOPIFY_API_SECRET,
+        client_id: SHOPIFY_API_KEY,
+        client_secret: SHOPIFY_API_SECRET,
         code,
       }),
     });
