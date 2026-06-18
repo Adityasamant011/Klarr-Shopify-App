@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klarr — AI Bookkeeping for Shopify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --bg:         #14120b;
+      --bg-alt:     #1b1913;
+      --bg-card:    #1b1913;
+      --bg-card-h:  #1f1d17;
+      --bg-elevated:#26241e;
+      --text:       #edecec;
+      --text-muted: #8b8880;
+      --text-dim:   #5c5850;
+      --accent:     #c08532;
+      --accent-dim: rgba(192, 133, 50, 0.10);
+      --accent-glow:rgba(192, 133, 50, 0.05);
+      --border:     rgba(237, 236, 236, 0.06);
+      --radius:     4px;
+      --radius-lg:  8px;
+      --radius-pill:9999px;
+      --transition: 0.15s ease;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; font-weight: 400; min-height: 100vh; }
+    a { color: var(--text); text-decoration: none; }
+    a:hover { opacity: 0.8; }
+
+    /* ---- Layout ---- */
+    .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      background: var(--bg-alt);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sidebar-logo .logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--bg);
+    }
+    .sidebar-logo .logo-text {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .sidebar-shop {
+      padding: 8px 20px 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .sidebar-shop span {
+      display: block;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .nav-section { margin-bottom: 8px; }
+    .nav-label {
+      padding: 8px 20px 4px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+      border-left: 2px solid transparent;
+    }
+    .nav-item:hover { background: var(--bg-card-h); color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+    .nav-icon { width: 16px; height: 16px; opacity: 0.6; }
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    /* ---- Main ---- */
+    .main { padding: 28px 32px; overflow-y: auto; }
+
+    /* ---- Header ---- */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .card:hover { background: var(--bg-card-h); }
+
+    /* ---- Stats Grid ---- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: background var(--transition);
+    }
+    .stat-card:hover { background: var(--bg-card-h); }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .stat-value.positive { color: #4ade80; }
+    .stat-value.negative { color: #f87171; }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ---- Table ---- */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 10px 20px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-alt);
+    }
+    td {
+      padding: 12px 20px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    tr:hover td { background: var(--bg-card-h); color: var(--text); }
+    td strong { color: var(--text); font-weight: 500; }
+
+    /* ---- Status badges ---- */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge-paid { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+    .badge-pending { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .badge-refunded { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+    .badge-success { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+      font-family: var(--font);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg-card); color: var(--text); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ---- Empty state ---- */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty h3 { font-size: 16px; color: var(--text); margin-bottom: 6px; font-weight: 600; }
+    .empty p { font-size: 13px; }
+
+    /* ---- Loading ---- */
+    .loading { display: flex; align-items: center; justify-content: center; padding: 60px; color: var(--text-dim); }
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Section ---- */
+    .section { margin-bottom: 24px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* ---- Bento grid ---- */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: background var(--transition);
+    }
+    .bento-card:hover { background: var(--bg-card-h); }
+    .bento-card .icon { font-size: 24px; margin-bottom: 12px; }
+    .bento-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .bento-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ---- Settings ---- */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-size: 13px; font-weight: 500; }
+    .setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ---- P&L Report ---- */
+    .pl-table { width: 100%; }
+    .pl-table .pl-section { font-weight: 600; color: var(--text); }
+    .pl-table .pl-item { color: var(--text-muted); }
+    .pl-table .pl-total { font-weight: 700; color: var(--text); border-top: 2px solid var(--border); }
+    .pl-table .pl-subtotal { font-weight: 600; border-top: 1px solid var(--border); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .bento { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <img src="/assets/klarr-logo.png" alt="Klarr" style="width:28px;height:28px;border-radius:6px;object-fit:cover">
+      <span class="logo-text">Klarr</span>
+    </div>
+    <div class="sidebar-shop">
+      <span id="shop-name">Loading...</span>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span>📊</span> Dashboard
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Bookkeeping</div>
+      <div class="nav-item" data-page="pl">
+        <span>📈</span> Profit & Loss
+      </div>
+      <div class="nav-item" data-page="balance">
+        <span>📋</span> Balance Sheet
+      </div>
+      <div class="nav-item" data-page="cashflow">
+        <span>💵</span> Cash Flow
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Data</div>
+      <div class="nav-item" data-page="orders">
+        <span>📦</span> Orders
+      </div>
+      <div class="nav-item" data-page="payouts">
+        <span>💰</span> Payouts
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Settings</div>
+      <div class="nav-item" data-page="settings">
+        <span>⚙️</span> Settings
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main" id="main-content">
+    <!-- Content loaded dynamically -->
+  </main>
+</div>
+
+<script>
+const BASE = window.location.origin;
+let apiFetch;
+
+// --- Init ---
+async function initApp() {
+  apiFetch = async (url, opts = {}) => {
+    return fetch(url, {
+      ...opts,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...opts.headers },
+    });
+  };
+  await loadShopInfo();
+  showPage('dashboard');
+}
+
+// --- Navigation ---
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+    showPage(el.dataset.page);
+  });
+});
+
+// --- API helpers ---
+async function getJSON(url) {
+  const res = await apiFetch(url);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+// --- Load shop info ---
+async function loadShopInfo() {
+  try {
+    const shop = await getJSON('/api/shop');
+    document.getElementById('shop-name').textContent = shop.name || 'Your Store';
+  } catch (e) {
+    console.error('Failed to load shop info:', e);
+  }
+}
+
+// --- Page router ---
+const pages = { dashboard, pl, balance, cashflow, orders, payouts, settings };
+function showPage(name) {
+  const fn = pages[name];
+  if (fn) fn();
+}
+
+// --- Format currency ---
+function fmt(amount, currency = 'USD') {
+  const n = parseFloat(amount) || 0;
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(n);
+}
+
+// --- Dashboard ---
+async function dashboard() {
+  const c = document.getElementById('main-content');
+  c.innerHTML = `<div class="loading"><div class="spinner"></div>Loading your dashboard...</div>`;
+
+  try {
+    const [orders, payouts, shop] = await Promise.all([
+      getJSON('/api/orders').catch(() => []),
+      getJSON('/api/payouts').catch(() => []),
+      getJSON('/api/shop').catch(() => ({})),
+    ]);
+
+    const ordersArr = Array.isArray(orders) ? orders : [];
+    const payoutsArr = Array.isArray(payouts) ? payouts : [];
+
+    const totalRevenue = ordersArr.reduce((s, o) => s + parseFloat(o.totalPriceSet?.shopMoney?.amount || 0), 0);
+    const totalPayouts = payoutsArr.reduce((s, p) => s + parseFloat(p.totalAmount?.amount || 0), 0);
+    const orderCount = ordersArr.length;
+    const avgOrder = orderCount > 0 ? totalRevenue / orderCount : 0;
+    const estCosts = totalRevenue * 0.7; // Estimated COGS + fees
+    const estProfit = totalRevenue - estCosts;
+    const margin = totalRevenue > 0 ? (estProfit / totalRevenue * 100) : 0;
+
+    c.innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Your financial overview — ${shop.currencyCode || 'USD'}</div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('pl')">View P&L →</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value">${fmt(totalRevenue)}</div>
+          <div class="stat-sub">${orderCount} orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Est. Profit</div>
+          <div class="stat-value ${estProfit >= 0 ? 'positive' : 'negative'}">${fmt(estProfit)}</div>
+          <div class="stat-sub">${margin.toFixed(1)}% margin</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Payouts</div>
+          <div class="stat-value">${fmt(totalPayouts)}</div>
+          <div class="stat-sub">${payoutsArr.length} payouts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Order Value</div>
+          <div class="stat-value">${fmt(avgOrder)}</div>
+          <div class="stat-sub">Per order</div>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card">
+          <div class="icon">📈</div>
+          <h3>Profit & Loss</h3>
+          <p>Revenue, costs, and net profit. See where your money goes each month.</p>
+        </div>
+        <div class="bento-card">
+          <div class="icon">📋</div>
+          <h3>Balance Sheet</h3>
+          <p>Assets, liabilities, and equity. Know your store's financial position.</p>
+        </div>
+        <div class="bento-card">
+          <div class="icon">💵</div>
+          <h3>Cash Flow</h3>
+          <p>Money in and out. Make sure you always have enough to operate.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Recent Orders</span>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('orders')">View All</button>
+        </div>
+        ${ordersArr.length === 0 ? `
+          <div class="empty">
+            <div class="empty-icon">📦</div>
+            <h3>No orders yet</h3>
+            <p>Orders will appear here once your store starts selling.</p>
+          </div>
+        ` : `
+          <table>
+            <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody>
+              ${ordersArr.slice(0, 10).map(o => `
+                <tr>
+                  <td><strong>${o.name || '—'}</strong></td>
+                  <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+                  <td><span class="badge badge-${o.displayFinancialStatus?.toLowerCase() === 'paid' ? 'paid' : 'pending'}">${o.displayFinancialStatus || '—'}</span></td>
+                  <td>${fmt(o.totalPriceSet?.shopMoney?.amount || 0, o.totalPriceSet?.shopMoney?.currencyCode)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `}
+      </div>
+    `;
+  } catch (err) {
+    c.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><h3>Failed to load dashboard</h3><p>${err.message}</p></div>`;
+  }
+}
+
+// --- P&L ---
+async function pl() {
+  const c = document.getElementById('main-content');
+  c.innerHTML = `<div class="loading"><div class="spinner"></div>Loading P&L...</div>`;
+
+  try {
+    const orders = await getJSON('/api/orders').catch(() => []);
+    const ordersArr = Array.isArray(orders) ? orders : [];
+    const totalRevenue = ordersArr.reduce((s, o) => s + parseFloat(o.totalPriceSet?.shopMoney?.amount || 0), 0);
+
+    // Estimate categories (in production, these come from bookkeeping)
+    const cogs = totalRevenue * 0.45;
+    const fees = totalRevenue * 0.05;
+    const ads = totalRevenue * 0.15;
+    const other = totalRevenue * 0.05;
+    const totalCosts = cogs + fees + ads + other;
+    const netProfit = totalRevenue - totalCosts;
+    const margin = totalRevenue > 0 ? (netProfit / totalRevenue * 100) : 0;
+
+    c.innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-title">Profit & Loss</div>
+          <div class="page-subtitle">Revenue minus all costs = your real profit</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">Export PDF</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Revenue</div>
+          <div class="stat-value">${fmt(totalRevenue)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Costs</div>
+          <div class="stat-value negative">${fmt(totalCosts)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value ${netProfit >= 0 ? 'positive' : 'negative'}">${fmt(netProfit)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Profit Margin</div>
+          <div class="stat-value ${margin >= 0 ? 'positive' : 'negative'}">${margin.toFixed(1)}%</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-title">P&L Breakdown</span></div>
+        <table class="pl-table">
+          <tbody>
+            <tr><td class="pl-section" colspan="2">Revenue</td></tr>
+            <tr><td class="pl-item">Gross Sales</td><td style="text-align:right">${fmt(totalRevenue)}</td></tr>
+            <tr class="pl-subtotal"><td class="pl-total">Total Revenue</td><td style="text-align:right">${fmt(totalRevenue)}</td></tr>
+            <tr><td class="pl-section" colspan="2" style="padding-top:16px">Cost of Goods Sold</td></tr>
+            <tr><td class="pl-item">Product Costs (est.)</td><td style="text-align:right">-${fmt(cogs)}</td></tr>
+            <tr class="pl-subtotal"><td>Total COGS</td><td style="text-align:right">-${fmt(cogs)}</td></tr>
+            <tr><td class="pl-section" colspan="2" style="padding-top:16px">Operating Expenses</td></tr>
+            <tr><td class="pl-item">Shopify & Payment Fees</td><td style="text-align:right">-${fmt(fees)}</td></tr>
+            <tr><td class="pl-item">Advertising</td><td style="text-align:right">-${fmt(ads)}</td></tr>
+            <tr><td class="pl-item">Other</td><td style="text-align:right">-${fmt(other)}</td></tr>
+            <tr class="pl-subtotal"><td>Total Operating Expenses</td><td style="text-align:right">-${fmt(fees + ads + other)}</td></tr>
+            <tr class="pl-total"><td style="padding-top:12px">Net Profit</td><td style="text-align:right;padding-top:12px">${fmt(netProfit)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    c.innerHTML = `<div class="empty"><h3>Error loading P&L</h3><p>${err.message}</p></div>`;
+  }
+}
+
+// --- Balance Sheet ---
+function balance() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="page-header">
+      <div>
+        <div class="page-title">Balance Sheet</div>
+        <div class="page-subtitle">What you own vs. what you owe</div>
+      </div>
+    </div>
+    <div class="bento">
+      <div class="bento-card">
+        <div class="icon">🏦</div>
+        <h3>Assets</h3>
+        <p>Cash in bank, inventory, receivables — everything your store owns.</p>
+      </div>
+      <div class="bento-card">
+        <div class="icon">📊</div>
+        <h3>Liabilities</h3>
+        <p>Outstanding bills, loans, and obligations your store needs to pay.</p>
+      </div>
+      <div class="bento-card">
+        <div class="icon">💎</div>
+        <h3>Equity</h3>
+        <p>Owner's investment plus retained earnings. The true value of your business.</p>
+      </div>
+    </div>
+    <div class="empty">
+      <div class="empty-icon">📋</div>
+      <h3>Balance Sheet</h3>
+      <p>Coming soon. Your balance sheet will be auto-generated from your store data.</p>
+    </div>
+  `;
+}
+
+// --- Cash Flow ---
+function cashflow() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="page-header">
+      <div>
+        <div class="page-title">Cash Flow</div>
+        <div class="page-subtitle">Money in vs. money out — make sure you never run dry</div>
+      </div>
+    </div>
+    <div class="bento">
+      <div class="bento-card">
+        <div class="icon">📥</div>
+        <h3>Cash In</h3>
+        <p>Revenue from sales, payouts received, and other income sources.</p>
+      </div>
+      <div class="bento-card">
+        <div class="icon">📤</div>
+        <h3>Cash Out</h3>
+        <p>Product costs, fees, ads, and operating expenses.</p>
+      </div>
+      <div class="bento-card">
+        <div class="icon">📈</div>
+        <h3>Net Cash Flow</h3>
+        <p>The difference. Positive = growing. Negative = time to optimize.</p>
+      </div>
+    </div>
+    <div class="empty">
+      <div class="empty-icon">💵</div>
+      <h3>Cash Flow Statement</h3>
+      <p>Coming soon. Your cash flow will be auto-generated from orders and payouts.</p>
+    </div>
+  `;
+}
+
+// --- Orders ---
+async function orders() {
+  const c = document.getElementById('main-content');
+  c.innerHTML = `<div class="loading"><div class="spinner"></div>Loading orders...</div>`;
+
+  try {
+    const data = await getJSON('/api/orders');
+    const orders = Array.isArray(data) ? data : [];
+
+    if (!orders.length) {
+      c.innerHTML = `<div class="page-header"><div><div class="page-title">Orders</div></div></div>
+        <div class="empty"><div class="empty-icon">📦</div><h3>No orders yet</h3><p>Orders will appear here once your store starts selling.</p></div>`;
+      return;
+    }
+
+    c.innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-title">Orders</div>
+          <div class="page-subtitle">${orders.length} orders found</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th></tr></thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td><strong>${o.name || '—'}</strong></td>
+                <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+                <td><span class="badge badge-${o.displayFinancialStatus?.toLowerCase() === 'paid' ? 'paid' : 'pending'}">${o.displayFinancialStatus || '—'}</span></td>
+                <td>${o.lineItems?.edges?.length || 0} items</td>
+                <td>${fmt(o.totalPriceSet?.shopMoney?.amount || 0, o.totalPriceSet?.shopMoney?.currencyCode)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    c.innerHTML = `<div class="empty"><h3>Error loading orders</h3><p>${err.message}</p></div>`;
+  }
+}
+
+// --- Payouts ---
+async function payouts() {
+  const c = document.getElementById('main-content');
+  c.innerHTML = `<div class="loading"><div class="spinner"></div>Loading payouts...</div>`;
+
+  try {
+    const data = await getJSON('/api/payouts');
+    const payouts = Array.isArray(data) ? data : [];
+
+    if (!payouts.length) {
+      c.innerHTML = `<div class="page-header"><div><div class="page-title">Payouts</div></div></div>
+        <div class="empty"><div class="empty-icon">💰</div><h3>No payouts yet</h3><p>Payouts will appear here once Shopify processes your payments.</p></div>`;
+      return;
+    }
+
+    c.innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-title">Payouts</div>
+          <div class="page-subtitle">${payouts.length} payouts found</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Status</th><th>Gross</th><th>Net</th></tr></thead>
+          <tbody>
+            ${payouts.map(p => `
+              <tr>
+                <td>${new Date(p.date).toLocaleDateString()}</td>
+                <td><span class="badge badge-${p.status?.toLowerCase() === 'paid' ? 'success' : 'pending'}">${p.status || '—'}</span></td>
+                <td>${fmt(p.totalAmount?.amount || 0, p.totalAmount?.currencyCode)}</td>
+                <td>${fmt(p.netAmount?.amount || 0, p.netAmount?.currencyCode)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    c.innerHTML = `<div class="empty"><h3>Error loading payouts</h3><p>${err.message}</p></div>`;
+  }
+}
+
+// --- Settings ---
+function settings() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="page-header">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Manage your subscription and store connection</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Subscription</div>
+          <div class="setting-desc">Klarr — AI Bookkeeping for Shopify</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:24px;font-weight:700;">$99<span style="font-size:14px;color:var(--text-muted)">/mo</span></div>
+          <div style="font-size:12px;color:var(--text-muted)">30-day free trial</div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">What's included</div>
+        </div>
+      </div>
+      <div style="padding:8px 0 0;font-size:13px;color:var(--text-muted);line-height:2;">
+        ✓ Monthly Profit & Loss Statement<br/>
+        ✓ Balance Sheet<br/>
+        ✓ Cash Flow Statement<br/>
+        ✓ 24-hour delivery<br/>
+        ✓ AI-powered, human-reviewed<br/>
+        ✓ Tax-ready books for your CPA<br/>
+        ✓ Direct messaging with our team
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Connected Store</div>
+          <div class="setting-desc" id="settings-shop-name">Loading...</div>
+        </div>
+        <span class="badge badge-paid">Connected</span>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Data Sync</div>
+          <div class="setting-desc">Orders and payouts sync automatically via Shopify API</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Load shop name
+  getJSON('/api/shop').then(shop => {
+    const el = document.getElementById('settings-shop-name');
+    if (el) el.textContent = shop.name || 'Your Store';
+  }).catch(() => {});
+}
+
+// --- Start ---
+initApp();
+</script>
+</body>
+</html>
