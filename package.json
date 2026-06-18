@@ -11,6 +11,7 @@
   "type": "module",
   "dependencies": {
     "@shopify/shopify-app-express": "^5.0.0",
+    "@shopify/shopify-app-session-storage-memory": "^6.0.0",
     "@shopify/shopify-app-session-storage-sqlite": "^4.0.0",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.7",
