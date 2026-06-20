@@ -1,6 +1,6 @@
 name = "Klarr"
 client_id = "0f1f0db02d5c8bccf82c4e3aa9ac4162"
-application_url = "https://slapstick-petition-petition.ngrok-free.dev"
+application_url = "https://klarr-shopify-app.onrender.com"
 embedded = true
 
 [access_scopes]
@@ -8,7 +8,7 @@ scopes = "read_orders,read_products,read_fulfillments,read_shopify_payments_payo
 
 [auth]
 redirect_urls = [
-  "https://slapstick-petition-petition.ngrok-free.dev/api/auth/callback"
+  "https://klarr-shopify-app.onrender.com/api/auth/callback"
 ]
 
 [webhooks]
@@ -16,12 +16,12 @@ api_version = "2026-04"
 
 [[webhooks.subscriptions]]
 topics = ["app/uninstalled", "orders/create", "orders/paid", "payouts/create"]
-uri = "https://slapstick-petition-petition.ngrok-free.dev/api/webhooks"
+uri = "https://klarr-shopify-app.onrender.com/api/webhooks"
 
-  [webhooks.privacy_compliance]
-  customer_deletion_url = "https://slapstick-petition-petition.ngrok-free.dev/api/webhooks"
-  customer_data_request_url = "https://slapstick-petition-petition.ngrok-free.dev/api/webhooks"
-  shop_deletion_url = "https://slapstick-petition-petition.ngrok-free.dev/api/webhooks"
+[webhooks.privacy_compliance]
+customer_deletion_url = "https://klarr-shopify-app.onrender.com/api/webhooks"
+customer_data_request_url = "https://klarr-shopify-app.onrender.com/api/webhooks"
+shop_deletion_url = "https://klarr-shopify-app.onrender.com/api/webhooks"
 
 [pos]
 embedded = false

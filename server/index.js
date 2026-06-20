@@ -78,6 +78,11 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", app: "Klarr", version: "1.0.0", timestamp: new Date().toISOString() });
 });
 
+// --- Free Calculator Tool (lead magnet) ---
+app.get("/calculator", (_req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/calculator.html"));
+});
+
 // --- Shopify Auth: Manual OAuth redirect ---
 app.get(shopify.config.auth.path, (req, res) => {
   const shop = req.query.shop;

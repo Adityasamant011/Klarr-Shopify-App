@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Bookkeeping Cost Calculator | Klarr</title>
+    <meta name="description" content="Find out how much you're overpaying for bookkeeping. Free calculator for Shopify store owners.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #f5f5f5; min-height: 100vh; }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; color: #c08532; }
+        .header p { font-size: 1.1em; color: #a0a0a0; }
+        .calculator { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 30px; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #e0e0e0; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; background: #111; border: 1px solid #444; border-radius: 8px; color: #f5f5f5; font-size: 16px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #c08532; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn { display: inline-block; padding: 14px 32px; background: #c08532; color: #000; font-weight: 700; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .btn:hover { background: #d49a3f; }
+        .results { display: none; background: #1a1a1a; border: 1px solid #c08532; border-radius: 12px; padding: 30px; margin-bottom: 30px; }
+        .results.show { display: block; }
+        .result-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #333; }
+        .result-item:last-child { border-bottom: none; }
+        .result-label { color: #a0a0a0; }
+        .result-value { font-weight: 700; color: #c08532; font-size: 1.1em; }
+        .savings-highlight { background: rgba(192, 133, 50, 0.1); border: 1px solid #c08532; border-radius: 8px; padding: 20px; text-align: center; margin-top: 20px; }
+        .savings-highlight .big { font-size: 2.5em; font-weight: 800; color: #c08532; }
+        .cta-section { text-align: center; margin-top: 30px; padding: 30px; background: linear-gradient(135deg, rgba(192,133,50,0.1), rgba(192,133,50,0.05)); border-radius: 12px; border: 1px solid #333; }
+        .cta-section h3 { margin-bottom: 10px; color: #f5f5f5; }
+        .cta-section p { color: #a0a0a0; margin-bottom: 20px; }
+        .cta-btn { display: inline-block; padding: 14px 32px; background: #c08532; color: #000; font-weight: 700; border-radius: 8px; text-decoration: none; }
+        .cta-btn:hover { background: #d49a3f; }
+        .footer { text-align: center; margin-top: 40px; color: #666; font-size: 0.9em; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .header h1 { font-size: 1.6em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Shopify Bookkeeping Cost Calculator</h1>
+            <p>See how much you're overpaying — and how much you could save with automation.</p>
+        </div>
+
+        <div class="calculator">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Monthly Revenue (USD)</label>
+                    <input type="number" id="revenue" placeholder="e.g. 50000" value="50000">
+                </div>
+                <div class="form-group">
+                    <label>Monthly Orders</label>
+                    <input type="number" id="orders" placeholder="e.g. 500" value="500">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Sales Channels</label>
+                    <select id="channels">
+                        <option value="1">Shopify only</option>
+                        <option value="2">Shopify + Amazon</option>
+                        <option value="3">Shopify + Amazon + Social</option>
+                        <option value="4">Multi-channel (4+)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Current Bookkeeping Method</label>
+                    <select id="method">
+                        <option value="manual">Manual (Excel/Spreadsheets)</option>
+                        <option value="freelancer">Freelancer ($200-500/mo)</option>
+                        <option value="accountant">Accountant ($500-2000/mo)</option>
+                        <option value="software">Software (QuickBooks/Xero)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Hours Spent on Bookkeeping per Week</label>
+                <input type="number" id="hours" placeholder="e.g. 8" value="8">
+            </div>
+            <button class="btn" onclick="calculate()">Calculate My Cost</button>
+        </div>
+
+        <div class="results" id="results">
+            <h3 style="margin-bottom: 20px; color: #c08532;">Your Bookkeeping Cost Breakdown</h3>
+            <div class="result-item">
+                <span class="result-label">Current monthly cost</span>
+                <span class="result-value" id="currentCost">$0</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Hours wasted per month</span>
+                <span class="result-value" id="hoursWasted">0 hrs</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Estimated tax overpayment</span>
+                <span class="result-value" id="taxOverpay">$0</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Cost of errors & missed deductions</span>
+                <span class="result-value" id="errorCost">$0</span>
+            </div>
+            <div class="savings-highlight">
+                <p style="color: #a0a0a0; margin-bottom: 5px;">Total Monthly Waste</p>
+                <div class="big" id="totalWaste">$0</div>
+                <p style="color: #a0a0a0; margin-top: 5px; font-size: 0.9em;">With Klarr at $99/mo, you'd save <span id="savingsAmount" style="color: #4ade80; font-weight: 700;">$0</span>/mo</p>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h3>Stop overpaying for bookkeeping.</h3>
+            <p>Klarr automates your Shopify bookkeeping — daily journal entries, payout reconciliation, and tax-ready reports. 30-day free trial, no credit card.</p>
+            <a href="https://klarr.space" class="cta-btn">Try Klarr Free →</a>
+        </div>
+
+        <div class="footer">
+            <p>Built by Klarr — AI bookkeeping for Shopify stores making $20k-200k/mo.</p>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const revenue = Math.max(0, parseFloat(document.getElementById('revenue').value) || 0);
+            const orders = Math.max(0, parseInt(document.getElementById('orders').value) || 0);
+            const channels = parseInt(document.getElementById('channels').value) || 1;
+            const method = document.getElementById('method').value;
+            const hours = Math.max(0, parseFloat(document.getElementById('hours').value) || 0);
+
+            // Current cost calculation
+            let currentCost = 0;
+            switch(method) {
+                case 'manual': currentCost = 0; break;
+                case 'freelancer': currentCost = 350; break;
+                case 'accountant': currentCost = 1000; break;
+                case 'software': currentCost = 150; break;
+            }
+
+            // Add complexity multiplier for channels
+            currentCost = currentCost * (1 + (channels - 1) * 0.3);
+
+            // Hours wasted (opportunity cost at $25/hr)
+            const hoursWasted = hours * 4.33;
+            const timeCost = hoursWasted * 25;
+
+            // Tax overpayment estimate (5-15% of revenue for stores without proper bookkeeping)
+            const taxOverpay = revenue * 0.05;
+
+            // Error cost estimate
+            const errorCost = (revenue * 0.01) + (orders * 0.5);
+
+            // Total waste
+            const totalWaste = currentCost + timeCost + taxOverpay + errorCost;
+
+            // Klarr savings
+            const klarrCost = 99;
+            const savings = Math.max(0, totalWaste - klarrCost);
+
+            // Display results
+            document.getElementById('currentCost').textContent = '$' + Math.round(currentCost).toLocaleString();
+            document.getElementById('hoursWasted').textContent = Math.round(hoursWasted) + ' hrs';
+            document.getElementById('taxOverpay').textContent = '$' + Math.round(taxOverpay).toLocaleString();
+            document.getElementById('errorCost').textContent = '$' + Math.round(errorCost).toLocaleString();
+            document.getElementById('totalWaste').textContent = '$' + Math.round(totalWaste).toLocaleString();
+            document.getElementById('savingsAmount').textContent = '$' + Math.round(savings).toLocaleString();
+
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
